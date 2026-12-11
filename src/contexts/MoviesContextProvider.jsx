@@ -3,7 +3,7 @@ import { createContext, useEffect, useState } from "react"
 
 export const moviesContext = createContext();
 
-const apiKey = "&api_key=9813ce01a72ca1bd2ae25f091898b1c7";
+const apiKey = `&api_key=${import.meta.env.VITE_TMDB_API_KEY}`;
 const url = "https://api.themoviedb.org/3";
 const discoverPath = "/discover/movie?sort_by=popularity.desc";
 const genrePath = "/genre/movie/list?"
