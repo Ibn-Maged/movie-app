@@ -14,8 +14,6 @@ const NavBar = () => {
               <div className="collapse navbar-collapse justify-content-end" id="navbarNav">
                 <div className="navbar-nav">
                   <Link to="/" className="nav-link">Home</Link>
-                  <Link to="/about" className="nav-link">About</Link>                    
-                  <Link to="/contactus" className="nav-link">Contact Us</Link>
                   <Link to="/add" className="nav-link">Add Movie</Link>
                 </div>
               </div>
