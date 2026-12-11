@@ -1,5 +1,5 @@
 const API_URL = "https://api.themoviedb.org/3";
-const IMAGE_URL = "https://image.tmdb.org/t/p/w500";
+const IMAGE_URL = "https://image.tmdb.org/t/p";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
 // TMDB rejects page numbers above 500, even when total_pages is higher.
@@ -24,8 +24,10 @@ export async function getPopularMovies(page, signal) {
   return { movies: data.results, totalPages: Math.min(data.total_pages, MAX_PAGE) };
 }
 
+// One request returns the movie plus its cast/crew, videos and recommendations.
 export function getMovie(id, signal) {
-  return get(`/movie/${encodeURIComponent(id)}`, {}, signal);
+  const params = { append_to_response: "credits,videos,recommendations" };
+  return get(`/movie/${encodeURIComponent(id)}`, params, signal);
 }
 
 export async function getGenres(signal) {
@@ -33,7 +35,11 @@ export async function getGenres(signal) {
   return data.genres;
 }
 
+// size is a TMDB image width such as "w185", "w500" or "w1280".
+export function imageUrl(path, size) {
+  return path ? `${IMAGE_URL}/${size}${path}` : null;
+}
+
 export function posterUrl(movie) {
-  if (movie.customImage) return movie.customImage;
-  return movie.poster_path ? `${IMAGE_URL}${movie.poster_path}` : null;
+  return movie.customImage ?? imageUrl(movie.poster_path, "w500");
 }

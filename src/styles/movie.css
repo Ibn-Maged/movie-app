@@ -1,4 +1,5 @@
-.movie-card{
+.card.movie-card{
+    width: 18rem;
     color: inherit;
     text-decoration: none;
     transition: 200ms ease-in-out;
