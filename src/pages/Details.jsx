@@ -1,51 +1,48 @@
-import { useContext } from "react";
-import { useParams } from "react-router-dom"
-import { moviesContext } from "../contexts/MoviesContextProvider";
-import star from "../assets/star.svg"
-import "../styles/details.css"
+import { useParams } from "react-router-dom";
+import { useMovies } from "../contexts/moviesContext";
+import { posterUrl } from "../api/tmdb";
+import star from "../assets/star.svg";
+import "../styles/details.css";
 import NotFound from "./NotFound";
-const img_path = "https://image.tmdb.org/t/p/w500/";
 
 const Details = () => {
-  const params = useParams();
-  const {movies, movieGenres} = useContext(moviesContext);
-  const currentMovie = movies[params.id];
-  if(params.id >= movies.length){
-    return <NotFound></NotFound>;
+  const { id } = useParams();
+  const { movies, genres, status } = useMovies();
+  const movie = movies.find((m) => String(m.id) === id);
+
+  if (!movie) {
+    // Movies the user added are available even while the API is loading.
+    if (status === "loading") return <div>Loading...</div>;
+    return <NotFound />;
   }
+
+  const movieGenres = genres.filter((genre) => movie.genre_ids.includes(genre.id));
+
   return (
     <div className="d-flex col-12 flex-wrap gap-5">
       <div className="col-lg-4">
-        {currentMovie.poster_path ? <img src={img_path + currentMovie.poster_path} alt="" className="poster-image img-fluid"/> : 
-          <img src={currentMovie.customImage} alt="" className="poster-image img-fluid"/>
-        }
+        <img src={posterUrl(movie)} alt={`${movie.title} poster`} className="poster-image img-fluid" />
       </div>
       <div className="d-flex flex-column col-lg-7">
         <div className="d-flex justify-content-between align-items-center">
-          <h1>{currentMovie.title}</h1>
+          <h1>{movie.title}</h1>
           <div className="secondary-text">
-            <img src={star} alt="star" className="star-icon"/> 
-            {currentMovie.vote_average.toFixed(1)} / 10
+            <img src={star} alt="Rating" className="star-icon" />
+            {movie.vote_average.toFixed(1)} / 10
           </div>
         </div>
-        <div className="secondary-text mb-5">
-          {currentMovie.release_date}
-        </div>
-        <p className="overview-text">
-          {currentMovie.overview}
-        </p>
-        <div className="d-flex">
-          {currentMovie.genre_ids.map(id=>{
-            for(let i = 0; i < movieGenres.length; ++i){
-              if(movieGenres[i].id == id){
-                return <div className="me-4 btn btn-outline-secondary genre">{movieGenres[i].name}</div>;
-              }
-            }
-          })}
+        <div className="secondary-text mb-5">{movie.release_date}</div>
+        <p className="overview-text">{movie.overview}</p>
+        <div className="d-flex flex-wrap gap-2">
+          {movieGenres.map((genre) => (
+            <span key={genre.id} className="me-2 btn btn-outline-secondary genre">
+              {genre.name}
+            </span>
+          ))}
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Details
+export default Details;

@@ -1,11 +1,7 @@
-import Movies from "../components/Movies"
+import Movies from "../components/Movies";
 
 const Home = () => {
-  return (
-    <>
-        <Movies></Movies>
-    </>
-  )
-}
+  return <Movies />;
+};
 
-export default Home
+export default Home;

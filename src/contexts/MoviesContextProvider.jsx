@@ -1,31 +1,39 @@
-import axios from "axios";
-import { createContext, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { getGenres, getPopularMovies } from "../api/tmdb";
+import { MoviesContext } from "./moviesContext";
 
-export const moviesContext = createContext();
-
-const apiKey = `&api_key=${import.meta.env.VITE_TMDB_API_KEY}`;
-const url = "https://api.themoviedb.org/3";
-const discoverPath = "/discover/movie?sort_by=popularity.desc";
-const genrePath = "/genre/movie/list?"
-
-const MoviesContextProvider = ({children}) => {
+const MoviesContextProvider = ({ children }) => {
   const [movies, setMovies] = useState([]);
-  const [movieGenres, setGenres] = useState([]);
+  const [genres, setGenres] = useState([]);
+  const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
 
-  const addMovie = (movie)=>{
-    setMovies([...movies, movie]);
-    return movies.length;
-  }
-  useEffect(()=>{
-    axios.get(url + discoverPath + apiKey).then(res=>setMovies(res.data.results));
-    axios.get(url + genrePath + apiKey).then(res=>setGenres(res.data.genres));
-  }, [])
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([getPopularMovies(controller.signal), getGenres(controller.signal)])
+      .then(([popular, genreList]) => {
+        // Keep any movies the user added while the request was in flight.
+        setMovies((added) => [...popular, ...added]);
+        setGenres(genreList);
+        setStatus("ready");
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") setStatus("error");
+      });
+    return () => controller.abort();
+  }, []);
 
-  return (
-    <moviesContext.Provider value={{movies, movieGenres, addMovie }}>
-        {children}
-    </moviesContext.Provider>
-  )
-}
+  const addMovie = useCallback((movie) => {
+    const id = `custom-${crypto.randomUUID()}`;
+    setMovies((prev) => [...prev, { ...movie, id }]);
+    return id;
+  }, []);
 
-export default MoviesContextProvider
+  const value = useMemo(
+    () => ({ movies, genres, status, addMovie }),
+    [movies, genres, status, addMovie]
+  );
+
+  return <MoviesContext.Provider value={value}>{children}</MoviesContext.Provider>;
+};
+
+export default MoviesContextProvider;
