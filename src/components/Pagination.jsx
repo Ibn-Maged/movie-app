@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 // Page numbers to show: first, last, and a window around the current page,
 // with "…" where pages are skipped. e.g. 1 … 4 5 [6] 7 8 … 500
@@ -18,17 +18,24 @@ function pageItems(page, totalPages, spread = 2) {
   return items;
 }
 
-const PageLink = ({ page, disabled, active, label, children }) => (
-  <li className={`page-item${disabled ? " disabled" : ""}${active ? " active" : ""}`}>
-    {disabled || active ? (
-      <span className="page-link" aria-current={active ? "page" : undefined}>{children}</span>
-    ) : (
-      <Link className="page-link" to={{ search: `?page=${page}` }} aria-label={label}>
-        {children}
-      </Link>
-    )}
-  </li>
-);
+const PageLink = ({ page, disabled, active, label, children }) => {
+  // Keep the other params (search, genre) and only change the page.
+  const [searchParams] = useSearchParams();
+  const params = new URLSearchParams(searchParams);
+  params.set("page", page);
+
+  return (
+    <li className={`page-item${disabled ? " disabled" : ""}${active ? " active" : ""}`}>
+      {disabled || active ? (
+        <span className="page-link" aria-current={active ? "page" : undefined}>{children}</span>
+      ) : (
+        <Link className="page-link" to={{ search: `?${params}` }} aria-label={label}>
+          {children}
+        </Link>
+      )}
+    </li>
+  );
+};
 
 const Pagination = ({ page, totalPages }) => {
   if (totalPages <= 1) return null;

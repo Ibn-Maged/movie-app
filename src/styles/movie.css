@@ -9,3 +9,11 @@
 .movie-card:focus-visible{
     transform: scale(1.1);
 }
+
+/* Fixed-width columns spread across the row; a short last row lines up with the columns above. */
+.movie-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 18rem);
+    justify-content: space-between;
+    gap: 3rem;
+}

@@ -2,7 +2,7 @@ import Movie from "./Movie";
 
 const Movies = ({ movies }) => {
   return (
-    <div className="d-flex flex-wrap justify-content-between gap-5">
+    <div className="movie-grid">
       {movies.map((movie) => (
         <Movie key={movie.id} movie={movie} />
       ))}

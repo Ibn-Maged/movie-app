@@ -19,9 +19,18 @@ async function get(path, params = {}, signal) {
   return res.json();
 }
 
-export async function getPopularMovies(page, signal) {
-  const data = await get("/discover/movie", { sort_by: "popularity.desc", page }, signal);
-  return { movies: data.results, totalPages: Math.min(data.total_pages, MAX_PAGE) };
+// Lists movies for the home page. With a query it searches by title;
+// otherwise it lists popular movies, optionally in one genre.
+// (TMDB's search endpoint can't filter by genre.)
+export async function getMovies({ page, query, genre }, signal) {
+  const data = query
+    ? await get("/search/movie", { query, page, include_adult: false }, signal)
+    : await get("/discover/movie", { sort_by: "popularity.desc", page, ...(genre && { with_genres: genre }) }, signal);
+  return {
+    movies: data.results,
+    totalPages: Math.min(data.total_pages, MAX_PAGE),
+    totalResults: data.total_results,
+  };
 }
 
 // One request returns the movie plus its cast/crew, videos and recommendations.

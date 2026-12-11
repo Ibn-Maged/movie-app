@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getMovie, getPopularMovies } from "../api/tmdb";
+import { getMovie, getMovies } from "../api/tmdb";
 
 // Runs `request` whenever it changes and cancels the previous one.
 // Returns { status: "loading" | "success" | "error", data, error }.
@@ -20,8 +20,8 @@ function useRequest(request) {
   return state;
 }
 
-export function usePopularMovies(page) {
-  return useRequest(useCallback((signal) => getPopularMovies(page, signal), [page]));
+export function useMovieList({ page, query, genre }) {
+  return useRequest(useCallback((signal) => getMovies({ page, query, genre }, signal), [page, query, genre]));
 }
 
 export function useMovie(id) {
