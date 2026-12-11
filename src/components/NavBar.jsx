@@ -1,4 +1,4 @@
-import { Link, Outlet } from "react-router-dom"
+import { Link, Outlet, ScrollRestoration } from "react-router-dom"
 
 const NavBar = () => {
   return (
@@ -21,7 +21,8 @@ const NavBar = () => {
               </div>
             </div>
         </nav>
-        <Outlet></Outlet>
+        <Outlet />
+        <ScrollRestoration />
     </>
   )
 }
